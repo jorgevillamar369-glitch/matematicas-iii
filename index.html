@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matemáticas III · Series de potencias, Taylor y Maclaurin</title>
+<meta name="description" content="Juego de repaso con tres niveles y doce preguntas sobre series de potencias, polinomios de Taylor y polinomios de Maclaurin. PAC 4, Ingeniería en Sistemas Inteligentes, UBE.">
+<meta name="theme-color" content="#0f1a24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#edf1f5;
+    --card:#fbfcfe;
+    --ink:#111b26;
+    --ink-2:#45566a;
+    --ink-3:#6d7d8f;
+    --line:#d2dae3;
+    --deep:#0f1a24;
+    --accent:#d1462f;
+    --accent-deep:#a8331f;
+    --ok:#23684d;
+    --ok-bg:#e2efe8;
+    --no:#a8331f;
+    --no-bg:#f8e6e1;
+    --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --display:"Space Grotesk","Public Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    --r:10px;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+
+  html{-webkit-text-size-adjust:100%}
+
+  body{
+    margin:0;
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.55;
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:
+      repeating-linear-gradient(to right,rgba(17,27,38,.05) 0 1px,transparent 1px 28px),
+      repeating-linear-gradient(to bottom,rgba(17,27,38,.05) 0 1px,transparent 1px 28px);
+    background-position:-1px -1px;
+  }
+
+  h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0}
+  p{margin:0}
+  button{font:inherit;color:inherit}
+
+  .wrap{width:min(1080px,100% - 2.5rem);margin-inline:auto}
+
+  .screen{display:none;padding:40px 0 64px}
+  .screen.is-active{display:block}
+
+  /* ---------- Portada ---------- */
+
+  #scr-cover{padding:clamp(56px,13vh,140px) 0 64px;max-width:760px}
+  .eyebrow{
+    font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-3);margin:0 0 clamp(20px,4vh,34px);
+  }
+  #scr-cover h1{font-size:clamp(42px,7.4vw,86px);line-height:.94;letter-spacing:-.035em;margin:0}
+  #scr-cover h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:19px;color:var(--ink-2);margin:clamp(18px,3.4vh,28px) 0 0;max-width:44ch}
+
+  .entrar{display:flex;gap:10px;margin:clamp(28px,5vh,42px) 0 0;flex-wrap:wrap}
+  .entrar input{
+    flex:1 1 250px;min-width:0;padding:13px 15px;font-size:16px;font-family:inherit;color:var(--ink);
+    background:#fff;border:1.5px solid var(--line);border-radius:8px;
+  }
+  .entrar input::placeholder{color:#93a2b2}
+  .entrar input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(209,70,47,.16)}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;justify-content:center;
+    padding:13px 22px;border-radius:8px;border:1.5px solid transparent;
+    background:var(--accent);color:#fff;font-weight:600;font-size:16px;font-family:var(--display);
+    cursor:pointer;transition:background-color .18s ease,transform .18s ease;
+  }
+  .btn:hover{background:var(--accent-deep)}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:2.5px solid var(--ink);outline-offset:3px}
+  .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .btn--ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn--ghost:hover{background:#e7ecf2;color:var(--ink)}
+
+  .authors{margin:clamp(32px,6vh,54px) 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-3)}
+  .authors b{color:var(--ink-2);font-weight:600}
+
+  /* ---------- Juego ---------- */
+
+  .band{background:var(--deep);color:#fff;border-radius:var(--r);overflow:hidden}
+  .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid rgba(255,255,255,.12)}
+  .hud-cell{padding:14px 18px;border-right:1px solid rgba(255,255,255,.12)}
+  .hud-cell:last-child{border-right:0}
+  .hud-cell span{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7f95a8;margin-bottom:2px}
+  .hud-cell strong{display:block;font-family:var(--display);font-size:21px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+  .hud-cell small{display:block;font-size:11.5px;line-height:1.2;color:#8ea3b6;font-weight:500;margin-top:2px}
+
+  .bar-row{display:flex;align-items:center;gap:16px;padding:12px 18px 14px}
+  .bar-label{font-size:12px;color:#9db0c1;white-space:nowrap;font-variant-numeric:tabular-nums}
+  progress{
+    appearance:none;border:0 solid;overflow:clip;
+    flex:1;height:8px;border-radius:99px;
+    background:rgba(255,255,255,.16);
+  }
+  progress::-webkit-progress-bar{background:transparent}
+  progress::-webkit-progress-value{background:var(--accent);border-radius:99px;transition:inline-size .35s ease}
+  progress::-moz-progress-bar{background:var(--accent);border-radius:99px;transition:inline-size .35s ease}
+
+  .hearts{display:inline-flex;gap:4px;vertical-align:-3px}
+  .hearts svg{width:15px;height:15px;fill:var(--accent);stroke:none}
+  .hearts svg.off{fill:rgba(255,255,255,.2)}
+
+  .qcard{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r)}
+  .qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:26px 30px 0}
+  .qlabel{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .qlabel b{color:var(--accent)}
+
+  .clock{position:relative;width:48px;height:48px;display:grid;place-items:center;flex:0 0 auto}
+  .clock svg{position:absolute;inset:0;width:48px;height:48px;transform:rotate(-90deg)}
+  .clock circle{fill:none;stroke-width:3}
+  .clock .track{stroke:#dde4eb}
+  .clock .fill{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:125.7;transition:stroke-dashoffset .2s linear}
+  .clock span{font-family:var(--display);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+  .clock.is-low span{color:var(--accent)}
+
+  .qtext{padding:14px 30px 4px}
+  .qtext h2{font-size:clamp(22px,2.6vw,30px);line-height:1.32;letter-spacing:-.015em;margin:0;max-width:38ch}
+  .qtext .sub{font-size:14.5px;color:var(--ink-3);font-style:italic;margin-top:10px}
+
+  .options{list-style:none;margin:0;padding:22px 30px 8px;display:grid;gap:9px}
+  .option{
+    display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;align-items:center;
+    width:100%;text-align:left;padding:13px 16px;background:#fff;
+    border:1.5px solid var(--line);border-radius:8px;cursor:pointer;
+    transition:border-color .16s ease,background-color .16s ease,transform .16s ease;
+  }
+  .option:hover:not(:disabled){border-color:#a9b8c7;transform:translateX(2px)}
+  .option:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+  .option:disabled{cursor:default}
+  .option .key{
+    width:26px;height:26px;display:grid;place-items:center;border-radius:5px;
+    background:#eef2f6;border:1px solid var(--line);
+    font-family:var(--display);font-size:13px;font-weight:600;color:var(--ink-2);
+  }
+  .option .txt{font-size:17px;line-height:1.4}
+  .option.is-correct{background:var(--ok-bg);border-color:var(--ok)}
+  .option.is-correct .key{background:var(--ok);border-color:var(--ok);color:#fff}
+  .option.is-wrong{background:var(--no-bg);border-color:var(--no)}
+  .option.is-wrong .key{background:var(--no);border-color:var(--no);color:#fff}
+  .option.is-muted{opacity:.5}
+
+  .qfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 30px 22px;flex-wrap:wrap}
+  .keys-hint{font-size:12.5px;color:var(--ink-3)}
+  .keys-hint kbd{
+    font-family:var(--sans);font-size:11px;font-weight:600;padding:1px 5px;border:1px solid var(--line);
+    border-bottom-width:2px;border-radius:4px;background:#fff;color:var(--ink-2);
+  }
+  .hint-btn{
+    display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--line);
+    border-radius:6px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--ink-2);cursor:pointer;
+    transition:background-color .16s ease,border-color .16s ease;
+  }
+  .hint-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .hint-btn:hover:not(:disabled){background:#eef2f6;border-color:#b6c4d2}
+  .hint-btn:disabled{opacity:.45;cursor:default}
+
+  .feedback{margin:0 30px 26px;padding:18px 20px;border-radius:8px;border-left:3px solid var(--ink-3);background:#f0f4f8}
+  .feedback[hidden]{display:none}
+  .feedback.is-ok{border-left-color:var(--ok);background:var(--ok-bg)}
+  .feedback.is-no{border-left-color:var(--no);background:var(--no-bg)}
+  .feedback .verdict{font-family:var(--display);font-weight:700;font-size:15.5px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  .feedback.is-ok .verdict{color:var(--ok)}
+  .feedback.is-no .verdict{color:var(--no)}
+  .feedback .pts{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-2);background:rgba(255,255,255,.7);padding:2px 8px;border-radius:99px}
+  .feedback .why{font-size:15px;line-height:1.55;color:var(--ink-2);margin:0 0 14px;max-width:72ch}
+
+  /* ---------- Intermedio y cierre ---------- */
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:44px 46px;max-width:660px;margin:0 auto}
+  .panel .kicker{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+  .panel h2{font-size:clamp(28px,4vw,40px);margin:0 0 10px}
+  .panel .lead{font-size:16.5px;margin-bottom:24px;max-width:52ch}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 26px}
+  .stats div{padding:16px 0;border-right:1px solid var(--line);text-align:center}
+  .stats div:last-child{border-right:0}
+  .stats span{display:block;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+  .stats strong{font-family:var(--display);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+  .actions{display:flex;gap:12px;flex-wrap:wrap}
+
+  .medal{display:flex;align-items:center;gap:14px;margin:0 0 22px}
+  .medal-ico{width:52px;height:52px;flex:0 0 auto}
+  .medal b{display:block;font-family:var(--display);font-size:20px;line-height:1.1}
+  .medal span{font-size:13.5px;color:var(--ink-2)}
+
+  .review{margin-top:28px}
+  .review h3{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);font-family:var(--sans);font-weight:600;margin:0 0 14px}
+  .review ol{margin:0;padding:0;list-style:none;counter-reset:r;border-top:1px solid var(--line)}
+  .review li{counter-increment:r;padding:16px 0 16px 34px;border-bottom:1px solid var(--line);position:relative;font-size:14.5px;line-height:1.5}
+  .review li::before{
+    content:counter(r);position:absolute;left:0;top:17px;
+    font-family:var(--display);font-size:11.5px;font-weight:600;color:var(--ink-3);
+  }
+  .review .rq{color:var(--ink);margin:0 0 4px}
+  .review .ra{color:var(--ok);font-weight:600}
+  .review .rie{color:var(--ink-3);font-size:13px;margin-top:2px}
+
+  footer.site{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  /* ---------- Matemática ---------- */
+
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;font-size:.8em;margin:0 .18em}
+  .frac .num{border-bottom:1.4px solid currentColor;padding:0 .35em}
+  .frac .den{padding:0 .35em}
+  .sum{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .18em 0 .05em}
+  .sum .sym{font-size:1.65em;line-height:.75;font-weight:500;font-family:var(--display)}
+  .sum .lim{display:flex;flex-direction:column;justify-content:space-between;font-size:.58em;line-height:1.3;color:var(--ink-2);margin-left:2px}
+  i.v{font-style:italic;font-family:var(--display);font-weight:500}
+  .formula{
+    margin:16px 0 2px;padding:14px 20px;text-align:center;
+    border:1px solid var(--line);border-radius:8px;background:#fff;
+    font-family:var(--display);font-weight:500;font-size:clamp(18px,2.2vw,23px);
+    line-height:1.15;
+  }
+
+  /* ---------- Movimiento ---------- */
+
+  @media (prefers-reduced-motion:no-preference){
+    .screen.is-active .qcard{animation:rise .28s ease-out both}
+    .screen.is-active .panel{animation:rise .3s ease-out both}
+    .option{animation:rise .22s ease-out both}
+    .option:nth-child(2){animation-delay:.03s}
+    .option:nth-child(3){animation-delay:.06s}
+    .option:nth-child(4){animation-delay:.09s}
+    .medal-ico{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+    @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+    @keyframes pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width:900px){
+    .panel{padding:34px 28px}
+  }
+  @media (max-width:620px){
+    body{font-size:16px}
+    .wrap{width:calc(100% - 1.6rem)}
+    .screen{padding-top:24px}
+    .hud{grid-template-columns:repeat(2,1fr)}
+    .hud-cell:nth-child(2){border-right:0}
+    .hud-cell:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.12)}
+    .hud-cell strong{font-size:17px}
+    .qhead{padding:20px 18px 0;flex-wrap:wrap}
+    .qtext{padding:12px 18px 0}
+    .options{padding:18px 18px 6px}
+    .qfoot{padding:12px 18px 18px}
+    .feedback{margin:0 18px 20px}
+    .panel{padding:28px 20px}
+    .stats strong{font-size:21px}
+    .option .txt{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+
+  <!-- ============ PORTADA ============ -->
+  <section class="screen is-active" id="scr-cover" aria-labelledby="cover-title">
+    <p class="eyebrow">PAC 4 · Ingeniería en Sistemas Inteligentes</p>
+    <h1 id="cover-title">Matemáticas <em>III</em></h1>
+    <p class="lead">Doce preguntas sobre series de potencias, polinomios de Taylor y polinomios de Maclaurin. Cuarenta segundos por pregunta.</p>
+
+    <form class="entrar" id="form-start" novalidate>
+      <input id="team" name="team" type="text" maxlength="30" autocomplete="off" placeholder="Nombre del equipo" aria-label="Nombre del equipo">
+      <button class="btn" type="submit">
+        Jugar
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+    </form>
+
+    <p class="authors"><b>Mauro Chinlle</b> · <b>Jorge Villamar</b> · <b>Bruce Balarezo</b></p>
+  </section>
+
+  <!-- ============ JUEGO ============ -->
+  <section class="screen" id="scr-play" aria-labelledby="q-title">
+    <div class="band">
+      <div class="hud">
+        <div class="hud-cell"><span>Nivel</span><strong id="hud-level">01</strong> <small id="hud-level-name">Series de potencias</small></div>
+        <div class="hud-cell"><span>Puntos</span><strong id="hud-score">0</strong></div>
+        <div class="hud-cell"><span>Racha</span><strong id="hud-streak">0</strong> <small id="hud-mult">×1</small></div>
+        <div class="hud-cell"><span>Vidas</span><strong class="hearts" id="hud-lives" aria-label="3 vidas"></strong></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label" id="bar-label">Pregunta 1 de 12</span>
+        <progress id="bar" max="12" value="1" aria-label="Avance de la partida"></progress>
+      </div>
+    </div>
+
+    <div class="qcard">
+      <div class="qhead">
+        <p class="qlabel" id="q-label">Nivel 1 · <b>Pregunta 1 de 4</b></p>
+        <div class="clock" id="clock">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="track" cx="24" cy="24" r="20"></circle>
+            <circle class="fill" id="clock-fill" cx="24" cy="24" r="20"></circle>
+          </svg>
+          <span id="clock-text">40</span>
+        </div>
+      </div>
+
+      <div class="qtext">
+        <h2 id="q-title">—</h2>
+        <div class="formula" id="q-formula" hidden></div>
+        <p class="sub" id="q-sub" hidden></p>
+      </div>
+
+      <ul class="options" id="options"></ul>
+
+      <div class="feedback" id="feedback" hidden aria-live="polite">
+        <p class="verdict" id="fb-verdict">Correcto</p>
+        <p class="why" id="fb-why"></p>
+        <button class="btn" id="btn-next" type="button">Siguiente pregunta</button>
+      </div>
+
+      <div class="qfoot">
+        <span class="keys-hint">Responde con <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd></span>
+        <button class="hint-btn" id="btn-hint" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Pista <span id="hint-count">(2)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIN DE NIVEL ============ -->
+  <section class="screen" id="scr-level" aria-labelledby="lv-title">
+    <div class="panel">
+      <p class="kicker" id="lv-kicker">Nivel completado</p>
+      <h2 id="lv-title">Nivel 1 superado</h2>
+      <p class="lead" id="lv-lead"></p>
+      <div class="stats">
+        <div><span>Aciertos</span><strong id="lv-hits">—</strong></div>
+        <div><span>Puntos</span><strong id="lv-score">—</strong></div>
+        <div><span>Mejor racha</span><strong id="lv-streak">—</strong></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btn-next-level" type="button">Continuar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTADO FINAL ============ -->
+  <section class="screen" id="scr-end" aria-labelledby="end-title">
+    <div class="panel" style="max-width:760px">
+      <p class="kicker" id="end-kicker">Partida terminada</p>
+      <h2 id="end-title">Resultado</h2>
+      <p class="lead" id="end-team"></p>
+
+      <div class="medal">
+        <span class="medal-ico" id="medal-ico" aria-hidden="true"></span>
+        <div><b id="medal-name">Medalla</b><span id="medal-note"></span></div>
+      </div>
+
+      <div class="stats">
+        <div><span>Puntos</span><strong id="end-score">0</strong></div>
+        <div><span>Aciertos</span><strong id="end-hits">0/12</strong></div>
+        <div><span>Mejor racha</span><strong id="end-streak">0</strong></div>
+      </div>
+
+      <p class="lead" id="end-record" style="font-size:14.5px;margin-bottom:22px"></p>
+
+      <div class="actions">
+        <button class="btn" id="btn-again" type="button">Jugar otra vez</button>
+        <button class="btn btn--ghost" id="btn-review" type="button">Repasar las respuestas</button>
+      </div>
+
+      <div class="review" id="review" hidden>
+        <h3>Repaso de las doce preguntas</h3>
+        <ol id="review-list"></ol>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =====================================================================
+   Radio Abierto · PAC 4
+   Juego de repaso: series de potencias, Taylor y Maclaurin.
+   Todo en un archivo, sin dependencias externas de JavaScript.
+   ===================================================================== */
+
+'use strict';
+
+/* --- Atajos para escribir matemática en el HTML de las preguntas --- */
+const F = (num, den) => '<span class="frac"><span class="num">' + num + '</span><span class="den">' + den + '</span></span>';
+const V = (t) => '<i class="v">' + t + '</i>';
+const S = (desde, hasta) => '<span class="sum"><span class="sym">∑</span><span class="lim"><span>' +
+  (hasta || '∞') + '</span><span>' + desde + '</span></span></span>';
+
+const TIEMPO = 40;          // segundos por pregunta
+const BASE = 120;           // puntos base por acierto
+const BONUS = 80;           // puntos extra máximos por rapidez
+const COSTO_PISTA = 60;     // puntos que resta cada pista
+const VIDAS = 3;
+const PISTAS = 2;
+const RECORD_KEY = 'radio-abierto-record';
+
+/* --------------------------- Banco de preguntas ---------------------- */
+
+const NIVELES = [
+  {
+    nombre: 'Series de potencias',
+    lema: 'El radio de convergencia decide dónde puede jugar la serie.',
+    preguntas: [
+      {
+        t: '¿Cuál es el radio de convergencia de esta serie de potencias?',
+        f: S('n=0') + F('x<sup>n</sup>', 'n!'),
+        opts: [
+          { x: V('R') + ' = ∞: converge para todo número real', ok: true },
+          { x: V('R') + ' = 1' },
+          { x: V('R') + ' = ' + V('e') },
+          { x: V('R') + ' = 0: solo converge en ' + V('x') + ' = 0' }
+        ],
+        pista: 'Aplica el criterio del cociente y observa qué pasa con ' + V('n') + ' + 1 cuando ' + V('n') + ' crece.',
+        why: 'Con el criterio del cociente, |' + V('a') + '<sub>n+1</sub>/' + V('a') + '<sub>n</sub>| = |' + V('x') + '|/(' + V('n') + ' + 1) → 0 para cualquier ' + V('x') + ' fijo. Como el límite es menor que 1 siempre, la serie converge en todo ℝ y ' + V('R') + ' = ∞.'
+      },
+      {
+        t: '¿En qué intervalo abierto converge esta serie?',
+        f: S('n=0') + F('(' + V('x') + ' − 2)<sup>n</sup>', '3<sup>n</sup>'),
+        opts: [
+          { x: '(−1, 5)', ok: true },
+          { x: '(−3, 3)' },
+          { x: '(2, 3)' },
+          { x: '(−∞, ∞)' }
+        ],
+        pista: 'Es una serie geométrica de razón (' + V('x') + ' − 2)/3: exige que el valor absoluto de la razón sea menor que 1.',
+        why: 'La razón es (' + V('x') + ' − 2)/3, así que converge cuando |' + V('x') + ' − 2| &lt; 3, es decir −3 &lt; ' + V('x') + ' − 2 &lt; 3. Sumando 2 en los tres miembros queda −1 &lt; ' + V('x') + ' &lt; 5. El centro es 2 y el radio es 3.'
+      },
+      {
+        t: 'Esta serie tiene radio ' + V('R') + ' = 1. ¿Cuál es su intervalo de convergencia completo?',
+        f: S('n=1') + F(V('x') + '<sup>n</sup>', V('n')),
+        opts: [
+          { x: '[−1, 1)', ok: true },
+          { x: '(−1, 1)' },
+          { x: '[−1, 1]' },
+          { x: '(−1, 1]' }
+        ],
+        pista: 'El radio da el intervalo abierto. En los extremos hay que sustituir y estudiar la serie numérica que aparece.',
+        why: 'Dentro del intervalo converge. En ' + V('x') + ' = 1 queda la serie armónica ∑1/' + V('n') + ', que diverge. En ' + V('x') + ' = −1 queda ∑(−1)<sup>n</sup>/' + V('n') + ', que converge por el criterio de Leibniz. Por eso el intervalo es [−1, 1): incluye −1 y excluye 1.'
+      },
+      {
+        jefe: true,
+        t: 'Una serie de potencias centrada en ' + V('x') + ' = 0 tiene radio ' + V('R') + ' = 4. ¿Qué se puede afirmar sobre lo que ocurre en ' + V('x') + ' = 4?',
+        opts: [
+          { x: 'Nada seguro: el extremo debe analizarse por separado', ok: true },
+          { x: 'Diverge siempre, porque está en el borde' },
+          { x: 'Converge siempre, porque pertenece al intervalo' },
+          { x: 'Converge solo si los coeficientes decrecen' }
+        ],
+        pista: 'El teorema habla de |' + V('x') + '| &lt; ' + V('R') + ' y de |' + V('x') + '| &gt; ' + V('R') + '. Fíjate en que 4 no cumple ninguna de las dos.',
+        why: 'Con |' + V('x') + '| &lt; 4 la serie converge y con |' + V('x') + '| &gt; 4 diverge, pero en |' + V('x') + '| = 4 el criterio no decide. Hay series con ' + V('R') + ' = 4 que convergen en un extremo y no en el otro, como ∑' + V('x') + '<sup>n</sup>/' + V('n') + '4<sup>n</sup>. Cada extremo se estudia sustituyendo el valor.'
+      }
+    ]
+  },
+  {
+    nombre: 'Polinomios de Taylor',
+    lema: 'El centro manda: cada derivada se evalúa en ese punto.',
+    preguntas: [
+      {
+        t: 'El polinomio de Taylor de grado 2 de ' + V('f') + '(' + V('x') + ') = ' + V('e') + '<sup>x</sup> centrado en ' + V('a') + ' = 1 es:',
+        opts: [
+          { x: V('e') + ' + ' + V('e') + '(' + V('x') + ' − 1) + ' + F(V('e'), '2') + '(' + V('x') + ' − 1)<sup>2</sup>', ok: true },
+          { x: '1 + (' + V('x') + ' − 1) + (' + V('x') + ' − 1)<sup>2</sup>' },
+          { x: V('e') + ' + (' + V('x') + ' − 1) + (' + V('x') + ' − 1)<sup>2</sup>' },
+          { x: F(V('e'), '2') + '(' + V('x') + ' − 1)<sup>2</sup>' }
+        ],
+        pista: 'Todas las derivadas de ' + V('e') + '<sup>x</sup> valen ' + V('e') + '<sup>x</sup>. Evalúa en 1 y divide cada término por su factorial.',
+        why: 'Para ' + V('f') + '(' + V('x') + ') = ' + V('e') + '<sup>x</sup> se cumple ' + V('f') + '(1) = ' + V('f') + '′(1) = ' + V('f') + '″(1) = ' + V('e') + '. Entonces ' + V('P') + '<sub>2</sub>(' + V('x') + ') = ' + V('e') + ' + ' + V('e') + '(' + V('x') + ' − 1) + ' + F(V('e'), '2!') + '(' + V('x') + ' − 1)<sup>2</sup>. La opción de 1 + (' + V('x') + ' − 1) + … es el polinomio de Maclaurin, con centro en 0, no en 1.'
+      },
+      {
+        t: 'En el polinomio de Taylor de grado ' + V('n') + ', ¿cuál es el término de grado 3?',
+        f: V('P') + '<sub>n</sub>(' + V('x') + ') = ' + S('k=0', V('n')) + F(V('f') + '<sup>(k)</sup>(' + V('a') + ')', V('k') + '!') + '(' + V('x') + ' − ' + V('a') + ')<sup>k</sup>',
+        opts: [
+          { x: F(V('f') + '‴(' + V('a') + ')', '3!') + '(' + V('x') + ' − ' + V('a') + ')<sup>3</sup>', ok: true },
+          { x: V('f') + '‴(' + V('a') + ')(' + V('x') + ' − ' + V('a') + ')<sup>3</sup>' },
+          { x: F(V('f') + '‴(' + V('a') + ')', '3!') + '(' + V('x') + ' − ' + V('a') + ')<sup>2</sup>' },
+          { x: '3' + V('f') + '‴(' + V('a') + ')(' + V('x') + ' − ' + V('a') + ')<sup>3</sup>' }
+        ],
+        pista: 'El exponente de (' + V('x') + ' − ' + V('a') + ') y el factorial del denominador deben coincidir.',
+        why: 'Cada término lleva la derivada de orden ' + V('k') + ' evaluada en ' + V('a') + ', dividida por ' + V('k') + '! y multiplicada por (' + V('x') + ' − ' + V('a') + ')<sup>k</sup>. Con ' + V('k') + ' = 3 queda ' + V('f') + '‴(' + V('a') + ')/3! · (' + V('x') + ' − ' + V('a') + ')<sup>3</sup>. Olvidar el 3! agranda el término seis veces.'
+      },
+      {
+        t: 'El polinomio de Taylor de grado 2 de ' + V('f') + '(' + V('x') + ') = ln ' + V('x') + ' centrado en ' + V('a') + ' = 1 es:',
+        opts: [
+          { x: '(' + V('x') + ' − 1) − ' + F('(' + V('x') + ' − 1)<sup>2</sup>', '2'), ok: true },
+          { x: '(' + V('x') + ' − 1) + ' + F('(' + V('x') + ' − 1)<sup>2</sup>', '2') },
+          { x: '(' + V('x') + ' − 1) − (' + V('x') + ' − 1)<sup>2</sup>' },
+          { x: V('x') + ' − ' + F(V('x') + '<sup>2</sup>', '2') }
+        ],
+        pista: 'Deriva: ' + V('f') + '′(' + V('x') + ') = 1/' + V('x') + ' y ' + V('f') + '″(' + V('x') + ') = −1/' + V('x') + '<sup>2</sup>. Después evalúa en 1.',
+        why: 'ln 1 = 0, ' + V('f') + '′(1) = 1 y ' + V('f') + '″(1) = −1. Con eso ' + V('P') + '<sub>2</sub>(' + V('x') + ') = (' + V('x') + ' − 1) − ' + F('(' + V('x') + ' − 1)<sup>2</sup>', '2') + '. El signo negativo viene de ' + V('f') + '″(1) = −1. La última opción omite el centro: sería un desarrollo alrededor de 0, donde ln ' + V('x') + ' ni siquiera está definido.'
+      },
+      {
+        jefe: true,
+        t: 'Con el polinomio de Taylor de grado 1 de ' + V('f') + '(' + V('x') + ') = ' + V('e') + '<sup>x</sup> centrado en 0 se estima ' + V('e') + '<sup>0,1</sup> ≈ 1,1. Esa estimación es:',
+        opts: [
+          { x: 'Una cota inferior, porque el error es positivo', ok: true },
+          { x: 'Una cota superior, porque el error es negativo' },
+          { x: 'Exacta, porque ' + V('P') + '<sub>1</sub> es lineal' },
+          { x: 'Imposible de valorar sin calculadora' }
+        ],
+        pista: 'Escribe el error de Lagrange: ' + V('E') + '<sub>1</sub>(' + V('x') + ') = ' + V('f') + '″(ξ)' + V('x') + '<sup>2</sup>/2! con ξ entre 0 y ' + V('x') + '.',
+        why: 'Aquí ' + V('P') + '<sub>1</sub>(' + V('x') + ') = 1 + ' + V('x') + ', así que la estimación es 1,1. El error es ' + V('E') + '<sub>1</sub>(' + V('x') + ') = ' + V('e') + '<sup>ξ</sup>' + V('x') + '<sup>2</sup>/2 con ξ entre 0 y 0,1, que es positivo. Por eso 1,1 queda por debajo del valor real: ' + V('e') + '<sup>0,1</sup> ≈ 1,10517.'
+      }
+    ]
+  },
+  {
+    nombre: 'Polinomios de Maclaurin',
+    lema: 'Taylor con centro en 0: la serie se escribe alrededor del origen.',
+    preguntas: [
+      {
+        t: 'El polinomio de Maclaurin de grado 5 de ' + V('f') + '(' + V('x') + ') = sen ' + V('x') + ' es:',
+        opts: [
+          { x: V('x') + ' − ' + F(V('x') + '<sup>3</sup>', '3!') + ' + ' + F(V('x') + '<sup>5</sup>', '5!'), ok: true },
+          { x: V('x') + ' + ' + F(V('x') + '<sup>3</sup>', '3!') + ' + ' + F(V('x') + '<sup>5</sup>', '5!') },
+          { x: V('x') + ' − ' + F(V('x') + '<sup>3</sup>', '3') + ' + ' + F(V('x') + '<sup>5</sup>', '5') },
+          { x: '1 − ' + F(V('x') + '<sup>2</sup>', '2!') + ' + ' + F(V('x') + '<sup>4</sup>', '4!') }
+        ],
+        pista: 'La última opción es el desarrollo del coseno. Para el seno, los signos alternan y solo aparecen potencias impares.',
+        why: 'La serie de Maclaurin del seno es ' + V('x') + ' − ' + V('x') + '<sup>3</sup>/3! + ' + V('x') + '<sup>5</sup>/5! − ' + V('x') + '<sup>7</sup>/7! + … Los signos alternan porque las derivadas pares se anulan y las impares van cambiando. Dividir por 3 o por 5 en vez de 3! y 5! es el error más común.'
+      },
+      {
+        t: 'Su serie de Maclaurin es 1 + ' + V('x') + ' + ' + V('x') + '<sup>2</sup> + ' + V('x') + '<sup>3</sup> + … ¿Para qué valores de ' + V('x') + ' converge?',
+        f: V('f') + '(' + V('x') + ') = ' + F('1', '1 − ' + V('x')),
+        opts: [
+          { x: '|' + V('x') + '| &lt; 1', ok: true },
+          { x: 'todo número real' },
+          { x: '|' + V('x') + '| &gt; 1' },
+          { x: 'solo ' + V('x') + ' = 0' }
+        ],
+        pista: 'Es la suma de una serie geométrica de primer término 1 y razón ' + V('x') + '.',
+        why: 'Como 1/(1 − ' + V('x') + ') = 1 + ' + V('x') + ' + ' + V('x') + '<sup>2</sup> + …, es geométrica de razón ' + V('x') + '. Converge cuando |' + V('x') + '| &lt; 1, con radio de convergencia ' + V('R') + ' = 1. Para |' + V('x') + '| ≥ 1 el término general no tiende a 0.'
+      },
+      {
+        t: 'En la serie de Maclaurin de ' + V('f') + '(' + V('x') + ') = cos ' + V('x') + ', el coeficiente de ' + V('x') + '<sup>4</sup> es:',
+        opts: [
+          { x: F('1', '24'), ok: true },
+          { x: '−' + F('1', '24') },
+          { x: F('1', '12') },
+          { x: F('1', '4') }
+        ],
+        pista: 'El coeficiente de ' + V('x') + '<sup>k</sup> es ' + V('f') + '<sup>(k)</sup>(0)/' + V('k') + '!; para el coseno, las derivadas de orden par repiten el ciclo 1, 0, −1, 0.',
+        why: 'cos ' + V('x') + ' = 1 − ' + V('x') + '<sup>2</sup>/2! + ' + V('x') + '<sup>4</sup>/4! − ' + V('x') + '<sup>6</sup>/6! + … El término de grado 4 es ' + V('x') + '<sup>4</sup>/24, con signo positivo porque la cuarta derivada del coseno es cos ' + V('x') + ' y cos 0 = 1. El 24 sale de 4! = 4 · 3 · 2 · 1.'
+      },
+      {
+        jefe: true,
+        t: 'El polinomio de Maclaurin de grado 3 de ' + V('f') + '(' + V('x') + ') = ln(1 + ' + V('x') + ') es:',
+        opts: [
+          { x: V('x') + ' − ' + F(V('x') + '<sup>2</sup>', '2') + ' + ' + F(V('x') + '<sup>3</sup>', '3'), ok: true },
+          { x: V('x') + ' + ' + F(V('x') + '<sup>2</sup>', '2') + ' + ' + F(V('x') + '<sup>3</sup>', '3') },
+          { x: V('x') + ' − ' + F(V('x') + '<sup>2</sup>', '2') + ' − ' + F(V('x') + '<sup>3</sup>', '3') },
+          { x: V('x') + ' − ' + V('x') + '<sup>2</sup> + ' + V('x') + '<sup>3</sup>' }
+        ],
+        pista: 'Deriva tres veces y evalúa en 0, o recuerda que ln(1 + ' + V('x') + ') = ∑(−1)<sup>n+1</sup>' + V('x') + '<sup>n</sup>/' + V('n') + '.',
+        why: 'ln(1 + ' + V('x') + ') = ' + V('x') + ' − ' + V('x') + '<sup>2</sup>/2 + ' + V('x') + '<sup>3</sup>/3 − ' + V('x') + '<sup>4</sup>/4 + …, con radio ' + V('R') + ' = 1. Los signos alternan y los denominadores son los exponentes, no factoriales: por eso la opción ' + V('x') + ' − ' + V('x') + '<sup>2</sup> + ' + V('x') + '<sup>3</sup> no sirve.'
+      }
+    ]
+  }
+];
+
+/* --------------------------- Utilidades ------------------------------ */
+
+const $ = (id) => document.getElementById(id);
+const TOTAL = 4;                       // preguntas por nivel
+const TOTAL_PREGUNTAS = NIVELES.length * TOTAL;
+const CIRC = 125.7;                    // 2πr con r = 20
+const LETRAS = ['A', 'B', 'C', 'D'];
+
+const shuffle = (arr) => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+const multiplicador = (racha) => (racha >= 6 ? 2 : racha >= 4 ? 1.5 : racha >= 2 ? 1.25 : 1);
+
+/* --------------------------- Estado ---------------------------------- */
+
+let st = {
+  equipo: '',
+  nivel: 0,
+  idx: 0,
+  puntos: 0,
+  racha: 0,
+  mejorRacha: 0,
+  vidas: VIDAS,
+  pistas: PISTAS,
+  aciertos: 0,
+  respondidas: 0,
+  preguntas: [],
+  respondida: false,
+  pistaUsada: false,
+  t0: 0,
+  restante: TIEMPO,
+  timer: null,
+  cierre: null,
+  registro: []
+};
+
+/* --------------------------- Pantallas ------------------------------- */
+
+function mostrar(id) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('is-active'));
+  $(id).classList.add('is-active');
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+/* --------------------------- Marcadores ------------------------------ */
+
+function pintarHUD() {
+  const nivel = NIVELES[st.nivel];
+  $('hud-level').textContent = String(st.nivel + 1).padStart(2, '0');
+  $('hud-level-name').textContent = nivel.nombre;
+  $('hud-score').textContent = st.puntos;
+  $('hud-streak').textContent = st.racha;
+  $('hud-mult').textContent = '×' + multiplicador(st.racha);
+
+  const corazones = Array.from({ length: VIDAS }, (_, i) =>
+    '<svg class="' + (i < st.vidas ? '' : 'off') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.8 13.4a4.6 4.6 0 0 1 0-6.5 4.6 4.6 0 0 1 6.5 0l.7.7.7-.7a4.6 4.6 0 0 1 6.5 6.5z"/></svg>'
+  ).join('');
+  $('hud-lives').innerHTML = corazones;
+  $('hud-lives').setAttribute('aria-label', st.vidas + ' vidas de ' + VIDAS);
+
+  const hechas = st.nivel * TOTAL + st.idx;
+  $('bar').max = TOTAL_PREGUNTAS;
+  $('bar').value = hechas + 1;
+  $('bar-label').textContent = 'Pregunta ' + (hechas + 1) + ' de ' + TOTAL_PREGUNTAS;
+  $('hint-count').textContent = '(' + st.pistas + ')';
+  $('btn-hint').disabled = st.pistas === 0 || st.pistaUsada || st.respondida;
+}
+
+/* --------------------------- Cronómetro ------------------------------ */
+
+function pintarReloj() {
+  const frac = Math.max(0, Math.min(1, st.restante / TIEMPO));
+  $('clock-fill').style.strokeDashoffset = String(CIRC * (1 - frac));
+  $('clock-text').textContent = Math.ceil(st.restante);
+  $('clock').classList.toggle('is-low', st.restante <= 10);
+}
+
+function arrancarReloj() {
+  pararReloj();
+  st.t0 = performance.now();
+  st.restante = TIEMPO;
+  pintarReloj();
+  st.timer = setInterval(() => {
+    st.restante = TIEMPO - (performance.now() - st.t0) / 1000;
+    if (st.restante <= 0) {
+      st.restante = 0;
+      pintarReloj();
+      pararReloj();
+      responder(-1);
+      return;
+    }
+    pintarReloj();
+  }, 100);
+}
+
+function pararReloj() {
+  if (st.timer) { clearInterval(st.timer); st.timer = null; }
+}
+
+/* --------------------------- Flujo del juego ------------------------- */
+
+function empezarPartida(nombre) {
+  st = {
+    equipo: nombre || 'Equipo sin nombre',
+    nivel: 0, idx: 0, puntos: 0, racha: 0, mejorRacha: 0,
+    vidas: VIDAS, pistas: PISTAS, aciertos: 0, respondidas: 0,
+    preguntas: [], respondida: false, pistaUsada: false,
+    t0: 0, restante: TIEMPO, timer: null, cierre: null, registro: []
+  };
+  cargarNivel(0);
+  mostrar('scr-play');
+  pintarPregunta();
+}
+
+function cargarNivel(i) {
+  st.nivel = i;
+  st.idx = 0;
+  st.preguntas = NIVELES[i].preguntas.map((p) => ({
+    ...p,
+    opciones: shuffle(p.opts.map((o) => ({ x: o.x, ok: !!o.ok })))
+  }));
+}
+
+function pintarPregunta() {
+  const p = st.preguntas[st.idx];
+  st.respondida = false;
+  st.pistaUsada = false;
+
+  $('q-label').innerHTML = 'Nivel ' + (st.nivel + 1) + ' · <b>Pregunta ' + (st.idx + 1) + ' de ' + TOTAL +
+    (p.jefe ? ' · vale doble' : '') + '</b>';
+  $('q-title').innerHTML = p.t;
+  const formula = $('q-formula');
+  formula.hidden = !p.f;
+  formula.innerHTML = p.f || '';
+  $('q-sub').hidden = true;
+
+  $('options').innerHTML = p.opciones.map((o, i) =>
+    '<li><button class="option" type="button" data-i="' + i + '">' +
+      '<span class="key">' + LETRAS[i] + '</span>' +
+      '<span class="txt">' + o.x + '</span>' +
+    '</button></li>'
+  ).join('');
+
+  $('options').querySelectorAll('.option').forEach((btn) => {
+    btn.addEventListener('click', () => responder(Number(btn.dataset.i)));
+  });
+
+  const fb = $('feedback');
+  fb.hidden = true;
+  fb.className = 'feedback';
+
+  pintarHUD();
+  arrancarReloj();
+}
+
+function responder(i) {
+  if (st.respondida) return;
+  st.respondida = true;
+  pararReloj();
+
+  const p = st.preguntas[st.idx];
+  const correcta = p.opciones.findIndex((o) => o.ok);
+  const acerto = i >= 0 && p.opciones[i].ok;
+  const segundosRestantes = Math.max(0, st.restante);
+
+  const botones = $('options').querySelectorAll('.option');
+  botones.forEach((btn, k) => {
+    btn.disabled = true;
+    if (k === correcta) btn.classList.add('is-correct');
+    else if (k === i) btn.classList.add('is-wrong');
+    else btn.classList.add('is-muted');
+  });
+
+  let ganados = 0;
+  if (acerto) {
+    const base = p.jefe ? BASE * 2 : BASE;
+    const rapidez = Math.round(BONUS * (segundosRestantes / TIEMPO));
+    ganados = Math.round((base + rapidez) * multiplicador(st.racha));
+    st.puntos += ganados;
+    st.racha += 1;
+    st.mejorRacha = Math.max(st.mejorRacha, st.racha);
+    st.aciertos += 1;
+  } else {
+    st.racha = 0;
+    if (st.vidas > 0) st.vidas -= 1;
+  }
+  st.respondidas += 1;
+
+  const fb = $('feedback');
+  fb.hidden = false;
+  fb.className = 'feedback ' + (acerto ? 'is-ok' : 'is-no');
+  const titulo = i < 0
+    ? 'Se acabó el tiempo'
+    : acerto ? 'Correcto' : 'No era esa';
+  $('fb-verdict').innerHTML = titulo +
+    (acerto ? '<span class="pts">+' + ganados + ' puntos</span>' : '');
+  $('fb-why').innerHTML = '<b>Respuesta ' + LETRAS[correcta] + '.</b> ' +
+    p.opciones[correcta].x + '. ' + p.why;
+  $('btn-next').textContent = st.idx === TOTAL - 1 ? 'Terminar el nivel' : 'Siguiente pregunta';
+  $('btn-next').focus({ preventScroll: true });
+
+  st.registro.push({
+    nivel: st.nivel,
+    pregunta: p.t,
+    correcta: p.opciones[correcta].x,
+    tuya: i >= 0 ? p.opciones[i].x : null,
+    acerto,
+    why: p.why
+  });
+
+  pintarHUD();
+
+  if (st.vidas === 0) {
+    clearTimeout(st.cierre);
+    st.cierre = setTimeout(finSinVidas, 1100);
+  }
+}
+
+function siguiente() {
+  if (!st.respondida) return;
+  if (st.vidas === 0) return;
+
+  if (st.idx < TOTAL - 1) {
+    st.idx += 1;
+    pintarPregunta();
+    return;
+  }
+
+  if (st.nivel < NIVELES.length - 1) {
+    pintarFinNivel();
+    return;
+  }
+
+  finPartida();
+}
+
+function pintarFinNivel() {
+  pararReloj();
+  const nivel = NIVELES[st.nivel];
+  const deNivel = st.registro.filter((r) => r.nivel === st.nivel);
+  const aciertos = deNivel.filter((r) => r.acerto).length;
+
+  $('lv-kicker').textContent = 'Nivel ' + (st.nivel + 1) + ' completado';
+  $('lv-title').textContent = nivel.nombre;
+  $('lv-lead').textContent = nivel.lema;
+  $('lv-hits').textContent = aciertos + '/' + TOTAL;
+  $('lv-score').textContent = st.puntos;
+  $('lv-streak').textContent = st.mejorRacha;
+  $('btn-next-level').textContent = 'Continuar al nivel ' + (st.nivel + 2) + ': ' + NIVELES[st.nivel + 1].nombre;
+  mostrar('scr-level');
+}
+
+function continuarNivel() {
+  st.pistas = Math.max(st.pistas, 1);
+  cargarNivel(st.nivel + 1);
+  mostrar('scr-play');
+  pintarPregunta();
+}
+
+function finSinVidas() {
+  pararReloj();
+  clearTimeout(st.cierre);
+  const nivel = NIVELES[st.nivel];
+  const usadas = st.registro.filter((r) => r.nivel === st.nivel).length;
+
+  $('end-kicker').textContent = 'Sin vidas';
+  $('end-title').textContent = 'Se agotaron las tres vidas';
+  $('end-team').textContent = st.equipo + ' · ' + nivel.nombre + ', pregunta ' + (usadas + 1) + ' de ' + TOTAL;
+  $('medal-ico').innerHTML = iconoMedalla('sin');
+  $('medal-name').textContent = 'Partida detenida';
+  $('medal-note').textContent = 'Puedes repetir el nivel con tres vidas nuevas y conservar los puntos que llevas.';
+  $('end-score').textContent = st.puntos;
+  $('end-hits').textContent = st.aciertos + '/' + st.respondidas;
+  $('end-streak').textContent = st.mejorRacha;
+  $('end-record').textContent = '';
+
+  const acciones = document.querySelector('#scr-end .actions');
+  acciones.innerHTML = '<button class="btn" type="button" id="btn-retry">Repetir el nivel ' + (st.nivel + 1) + '</button>' +
+    '<button class="btn btn--ghost" type="button" id="btn-restart">Empezar de nuevo</button>';
+
+  $('btn-retry').addEventListener('click', () => {
+    st.vidas = VIDAS;
+    st.pistas = Math.max(st.pistas, 1);
+    st.racha = 0;
+    st.registro = st.registro.filter((r) => r.nivel !== st.nivel);
+    cargarNivel(st.nivel);
+    mostrar('scr-play');
+    pintarPregunta();
+  });
+  $('btn-restart').addEventListener('click', () => { mostrar('scr-cover'); });
+
+  $('review').hidden = true;
+  mostrar('scr-end');
+}
+
+function finPartida() {
+  pararReloj();
+  const aciertos = st.aciertos;
+  const total = TOTAL_PREGUNTAS;
+  const pct = Math.round((aciertos / total) * 100);
+  const medalla = pct >= 85 ? 'oro' : pct >= 60 ? 'plata' : pct >= 35 ? 'bronce' : 'sin';
+  const nombre = { oro: 'Medalla de oro', plata: 'Medalla de plata', bronce: 'Medalla de bronce', sin: 'Sin medalla' }[medalla];
+  const nota = {
+    oro: 'Dominas los tres temas: puedes explicarlos en clase sin apuntes.',
+    plata: 'Buen trabajo: repasa los extremos del intervalo y los signos.',
+    bronce: 'Vas por buen camino: vuelve a la fórmula general y a los factoriales.',
+    sin: 'Toca repasar las tres fórmulas antes de una nueva partida.'
+  }[medalla];
+
+  $('end-kicker').textContent = 'Partida terminada';
+  $('end-title').textContent = 'Resultado final';
+  $('end-team').textContent = st.equipo;
+  $('medal-ico').innerHTML = iconoMedalla(medalla);
+  $('medal-name').textContent = nombre;
+  $('medal-note').textContent = nota;
+  $('end-score').textContent = st.puntos;
+  $('end-hits').textContent = aciertos + '/' + total;
+  $('end-streak').textContent = st.mejorRacha;
+
+  let record = 0;
+  try { record = Number(localStorage.getItem(RECORD_KEY) || 0); } catch (e) { record = 0; }
+  if (st.puntos > record) {
+    try { localStorage.setItem(RECORD_KEY, String(st.puntos)); } catch (e) {}
+    $('end-record').textContent = 'Récord nuevo en este dispositivo. La marca anterior era ' + record + ' puntos.';
+  } else {
+    $('end-record').textContent = 'Récord de este dispositivo: ' + record + ' puntos.';
+  }
+
+  const acciones = document.querySelector('#scr-end .actions');
+  acciones.innerHTML = '<button class="btn" type="button" id="btn-again">Jugar otra vez</button>' +
+    '<button class="btn btn--ghost" type="button" id="btn-review">Repasar las respuestas</button>';
+  $('btn-again').addEventListener('click', () => { mostrar('scr-cover'); });
+  $('btn-review').addEventListener('click', alternarRepaso);
+
+  pintarRepaso();
+  $('review').hidden = true;
+  mostrar('scr-end');
+}
+
+function alternarRepaso() {
+  const rev = $('review');
+  rev.hidden = !rev.hidden;
+  $('btn-review').textContent = rev.hidden ? 'Repasar las respuestas' : 'Ocultar el repaso';
+  if (!rev.hidden) rev.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function pintarRepaso() {
+  $('review-list').innerHTML = st.registro.map((r) => {
+    const marca = r.acerto ? '' :
+      '<p class="rie">Tu respuesta: ' + (r.tuya === null ? 'ninguna, se acabó el tiempo' : r.tuya) + '</p>';
+    return '<li><p class="rq">' + r.pregunta + '</p>' +
+      '<p class="ra">' + r.correcta + '</p>' +
+      '<p class="rie">' + r.why + '</p>' + marca +
+      '</li>';
+  }).join('');
+}
+
+/* --------------------------- Medalla --------------------------------- */
+
+function iconoMedalla(tipo) {
+  const relleno = { oro: '#e0b03a', plata: '#b9c2cc', bronce: '#c98a5b', sin: '#dfe4ea' }[tipo];
+  const borde = { oro: '#a97c17', plata: '#8b96a2', bronce: '#96603a', sin: '#c3ccd6' }[tipo];
+
+  const puntos = [];
+  for (let i = 0; i < 10; i++) {
+    const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 === 0 ? 6.4 : 2.7;
+    puntos.push((24 + r * Math.cos(ang)).toFixed(1) + ',' + (29 + r * Math.sin(ang)).toFixed(1));
+  }
+
+  return '<svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">' +
+    '<path d="M17 4h14l-4 13H21z" fill="' + borde + '" opacity=".55"/>' +
+    '<circle cx="24" cy="29" r="14" fill="' + relleno + '" stroke="' + borde + '" stroke-width="2"/>' +
+    '<circle cx="24" cy="29" r="9.5" fill="none" stroke="' + borde + '" stroke-width="1.4" opacity=".65"/>' +
+    '<polygon points="' + puntos.join(' ') + '" fill="none" stroke="' + borde + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '</svg>';
+}
+
+/* --------------------------- Pistas ---------------------------------- */
+
+function usarPista() {
+  if (st.pistas === 0 || st.pistaUsada || st.respondida) return;
+  const p = st.preguntas[st.idx];
+  st.pistas -= 1;
+  st.pistaUsada = true;
+  st.puntos = Math.max(0, st.puntos - COSTO_PISTA);
+
+  const incorrectas = [];
+  $('options').querySelectorAll('.option').forEach((btn, i) => {
+    if (!p.opciones[i].ok) incorrectas.push(btn);
+  });
+  if (incorrectas.length > 1) {
+    const fuera = incorrectas[Math.floor(Math.random() * incorrectas.length)];
+    fuera.disabled = true;
+    fuera.classList.add('is-muted');
+  }
+
+  const sub = $('q-sub');
+  sub.hidden = false;
+  sub.innerHTML = 'Pista: ' + p.pista;
+
+  pintarHUD();
+}
+
+/* --------------------------- Eventos --------------------------------- */
+
+$('form-start').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nombre = $('team').value.trim() || 'Equipo sin nombre';
+  try { localStorage.setItem('radio-abierto-equipo', nombre); } catch (err) {}
+  empezarPartida(nombre);
+});
+
+$('btn-next').addEventListener('click', () => {
+  if (st.vidas === 0) { finSinVidas(); return; }
+  siguiente();
+});
+
+$('btn-hint').addEventListener('click', usarPista);
+$('btn-next-level').addEventListener('click', continuarNivel);
+$('btn-again').addEventListener('click', () => { mostrar('scr-cover'); });
+$('btn-review').addEventListener('click', alternarRepaso);
+
+document.addEventListener('keydown', (e) => {
+  const enJuego = $('scr-play').classList.contains('is-active');
+  if (!enJuego) return;
+
+  if (e.key === 'Enter' && st.respondida) {
+    e.preventDefault();
+    $('btn-next').click();
+    return;
+  }
+  if (st.respondida) return;
+
+  const mapa = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 };
+  const i = mapa[e.key.toLowerCase()];
+  if (i === undefined) return;
+  const botones = $('options').querySelectorAll('.option');
+  if (botones[i] && !botones[i].disabled) {
+    e.preventDefault();
+    responder(i);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && $('scr-level').classList.contains('is-active')) {
+    e.preventDefault();
+    $('btn-next-level').click();
+  }
+});
+
+try {
+  const guardado = localStorage.getItem('radio-abierto-equipo');
+  if (guardado) $('team').value = guardado;
+} catch (e) {}
+
+pintarHUD();
+</script>
+</body>
+</html>
